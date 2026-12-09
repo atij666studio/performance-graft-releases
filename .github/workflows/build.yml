@@ -128,6 +128,19 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
+      - uses: actions/checkout@v4
+        with:
+          repository: atij666studio/performance-graft
+          ref: ${{ inputs.ref }}
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+          persist-credentials: false
+          path: src
+      - name: User manual (PDF)
+        run: |
+          google-chrome --headless=new --disable-gpu --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf="$PWD/manual.pdf" "file://$PWD/src/plugin/installer/Performance%20Graft%20Manual.html"
+          PDF=manual.pdf
+          mkdir -p artifacts/manual
+          cp "$PDF" "artifacts/manual/PerformanceGraft-${{ needs.version.outputs.ver }}-User-Manual.pdf"
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ needs.version.outputs.ver }}
